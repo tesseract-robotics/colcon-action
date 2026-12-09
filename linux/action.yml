@@ -5,6 +5,7 @@ inputs:
   ccache-prefix:        { required: false, default: '' }
   ccache-enabled:       { required: false, default: 'true' }
   ccache-maxsize:       { required: false, default: '1G' }
+  ccache-save:          { required: false, default: 'true' }
   rosdep-enabled:       { required: false, default: 'true' }
   rosdep-install-args:  { required: false, default: '-iry' }
   add-ros-ppa:          { required: false, default: 'true' }
@@ -143,9 +144,10 @@ runs:
 
     # Runs after a failed build too: a partially warmed cache is still worth keeping. The dir test
     # covers a failure before Configure ccache, where there is nothing to save and no key to save it
-    # under.
+    # under. ccache-save gates it so that refs whose caches no other ref can read (pull requests,
+    # the merge queue) restore without writing.
     - name: Save cache
-      if: ${{ !cancelled() && steps.ccache.outputs.dir != '' }}
+      if: ${{ !cancelled() && steps.ccache.outputs.dir != '' && inputs.ccache-save == 'true' }}
       uses: actions/cache/save@v4
       with:
         path: ${{ steps.ccache.outputs.dir }}

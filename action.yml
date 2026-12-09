@@ -18,6 +18,10 @@ inputs:
     description: "Cap on the size of the ccache directory (optional)"
     required: false
     default: '1G'
+  ccache-save:
+    description: "Save the ccache directory after the build. Defaults to push, schedule and workflow_dispatch only, so pull requests and the merge queue restore from the default branch without filling the cache budget with entries no other ref can read (optional)"
+    required: false
+    default: ${{ github.event_name == 'push' || github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
   rosdep-enabled:
     description: "Indicate if rosdep should be used (optional)"
     required: false
@@ -76,6 +80,7 @@ runs:
             "ccache-prefix":       ${{ toJSON(inputs.ccache-prefix) }},
             "ccache-enabled":      ${{ toJSON(inputs.ccache-enabled) }},
             "ccache-maxsize":      ${{ toJSON(inputs.ccache-maxsize) }},
+            "ccache-save":         ${{ toJSON(inputs.ccache-save) }},
             "rosdep-enabled":      ${{ toJSON(inputs.rosdep-enabled) }},
             "rosdep-install-args": ${{ toJSON(inputs.rosdep-install-args) }},
             "add-ros-ppa":         ${{ toJSON(inputs.add-ros-ppa) }},
@@ -101,6 +106,7 @@ runs:
             "ccache-prefix":       ${{ toJSON(inputs.ccache-prefix) }},
             "ccache-enabled":      ${{ toJSON(inputs.ccache-enabled) }},
             "ccache-maxsize":      ${{ toJSON(inputs.ccache-maxsize) }},
+            "ccache-save":         ${{ toJSON(inputs.ccache-save) }},
             "rosdep-enabled":      ${{ toJSON(inputs.rosdep-enabled) }},
             "rosdep-install-args": ${{ toJSON(inputs.rosdep-install-args) }},
             "add-ros-ppa":         ${{ toJSON(inputs.add-ros-ppa) }},
@@ -126,6 +132,7 @@ runs:
             "ccache-prefix":       ${{ toJSON(inputs.ccache-prefix) }},
             "ccache-enabled":      ${{ toJSON(inputs.ccache-enabled) }},
             "ccache-maxsize":      ${{ toJSON(inputs.ccache-maxsize) }},
+            "ccache-save":         ${{ toJSON(inputs.ccache-save) }},
             "rosdep-enabled":      ${{ toJSON(inputs.rosdep-enabled) }},
             "rosdep-install-args": ${{ toJSON(inputs.rosdep-install-args) }},
             "add-ros-ppa":         ${{ toJSON(inputs.add-ros-ppa) }},
