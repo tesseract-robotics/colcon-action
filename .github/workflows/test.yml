@@ -60,7 +60,7 @@ jobs:
   # macOS on the hosted runner
   build-macos:
     name: macOS
-    runs-on: macos-14
+    runs-on: macos-15
     env:
       VCPKG_PKGS: boost-dll boost-filesystem boost-algorithm boost-smart-ptr gtest
     steps:
@@ -73,7 +73,7 @@ jobs:
         with:
           pkgs: ${{ env.VCPKG_PKGS }}
           triplet: arm64-osx-release
-          cache-key: build-macos-14
+          cache-key: build-macos-15
           token: ${{ github.token }}
 
       - name: install-depends
