@@ -34,8 +34,14 @@ runs:
         for cmd in cmake curl git python3; do
           command -v "$cmd" > /dev/null 2>&1 || missing+=("$cmd")
         done
-        # Separate because this is the one entry whose command and providing package differ.
+        # Separate because these entries' commands and providing packages differ.
         command -v pip3 > /dev/null 2>&1 || missing+=(python3-pip)
+        # The GNU compilers, explicitly. They used to arrive only as Recommends of the packages
+        # above, and apt drops a Recommends it cannot install without upgrading something
+        # (resolute, 2026-12-09: libc6-dev in -updates is newer than the image's libc6). Without
+        # c++, CMake falls back to clang++ for C++ while C stays on gcc.
+        command -v cc > /dev/null 2>&1 || missing+=(gcc)
+        command -v c++ > /dev/null 2>&1 || missing+=(g++)
         if [ ${#missing[@]} -gt 0 ]; then
           $SUDO apt update -y -qq
           $SUDO apt install -y "${missing[@]}"
