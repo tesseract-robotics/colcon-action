@@ -76,6 +76,7 @@ All are optional. The action defines no outputs.
 | `ccache-enabled` | `'true'` | Cache compilation with ccache. |
 | `ccache-prefix` | `''` | Cache key prefix. Give each leg of a matrix a distinct value: the action disambiguates the key per job, but it cannot see the matrix. |
 | `ccache-maxsize` | `'1G'` | Cap on the size of the ccache directory. Read [ccache](#ccache) before raising it. |
+| `ccache-save` | `true` on `push`, `schedule` and `workflow_dispatch`, else `false` | Save the ccache directory after the build. Pull requests and the merge queue restore without saving; see [Where a restore can come from](#where-a-restore-can-come-from). |
 | `rosdep-enabled` | `'true'` | Install system dependencies with `rosdep`. |
 | `rosdep-install-args` | `'-iry'` | Additional args for `rosdep install`. |
 | `add-ros-ppa` | `'true'` | Add the ROS 2 apt repository. Needed unless the image already ships a ROS distro, as a ROS Docker image does. |
@@ -147,6 +148,12 @@ A run reads only the caches its own branch wrote and those the default branch wr
 pull request writes is visible to that pull request alone. A workflow triggered solely on
 `pull_request` therefore never fills a cache any other run can read, and every pull request
 starts cold however well the keys are chosen. Trigger it on pushes to the default branch as well.
+
+A pull request or merge queue run that did save would only spend the repository's 10 GB budget on
+an entry no other ref can restore, and since eviction is LRU it pushes out the default branch's
+caches that every pull request does restore from. `ccache-save` therefore defaults to `true` only
+for `push`, `schedule` and `workflow_dispatch` events; every other event restores and does not
+save. Pass `ccache-save: true` to save regardless, or `false` to never save.
 
 ### An image rotation does not empty the cache
 
